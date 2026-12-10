@@ -34,14 +34,16 @@ function viewModel(out, nowS) {
   if (games) {
     var G = P.game || {}, ph = G.phase || 'turn', t = out.t, tl = G.left;
     out.opp_line = G.opp ? (G.opp.length > 16 ? G.opp.slice(0, 15) + '…' : G.opp) + (G.opp_rating ? ' (' + G.opp_rating + ')' : '') : '';
+    out.opp_full = G.opp || '';   // the full view's game card: the whole name (Lichess max 20) on its own line, the rating goes on the line below
+    out.opp_rt = G.opp_rating ? String(G.opp_rating) : '';
     out.opp_short = G.opp ? (G.opp.length > 10 ? G.opp.slice(0, 9) + '…' : G.opp) : '';   // the quadrant has no room for the rating
     out.meta = G.kind || '';
     out.heading = ph === 'wait' ? t.their_turn : ph === 'last' ? t.last_game : t.your_turn;
     out.heading_short = ph === 'wait' ? t.waiting_short : ph === 'last' ? t.finished_short : t.your_turn;
-    if (ph === 'wait') out.find = t.waiting_for + ' ' + out.opp_short;
+    if (ph === 'wait') out.find = out.turn_w ? t.you_b : t.you_w;   // the name is in the time card below (owner 2026-12-10: not twice)
     if (ph === 'last') out.find = t.vs + ' ' + out.opp_line;
     out.time_label = ph === 'wait' ? t.waiting_for : ph === 'last' ? '' : t.time_left;
-    out.time_value = ph === 'wait' ? out.opp_line.replace(/ \(\d+\)$/, '') : ph === 'last' ? G.res : tl;
+    out.time_value = ph === 'wait' ? G.opp : ph === 'last' ? G.res : tl;
     out.time_small = ph === 'wait';
     out.time_value_short = ph === 'turn' && tl ? (tl === t.no_limit ? '-' : String(tl).split(' ')[0]) : ph === 'wait' ? (G.opp.length > 7 ? G.opp.slice(0, 6) + '…' : G.opp) : out.time_value;   // the quadrant: at most 7 characters at value size (the OG panel is ~140 px)   // the quadrant: the largest unit only ("8h")
     out.time_sub = ph === 'wait' ? (G.opp_rating ? '(' + G.opp_rating + ')' : '') : ph === 'last' ? t.in_moves + ' ' + G.n_moves + ' ' + t.moves_w : out.opp_line;

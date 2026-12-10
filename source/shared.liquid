@@ -19,8 +19,8 @@ Type: heading value--small, rating value / lg:value--large, change value--xsmall
         {%- if r.back < ym_mmax %}
         <tr>
           <td class="bg--gray-60 1bit:bg--white text--center"><span class="{{ ym_t }}">{{ r.n }}.</span></td>
-          <td><span class="{{ ym_t }}{% if r.hw %} label--inverted{% endif %}">{% if r.wp != "" %}{% case r.wp %}{% when "K" %}{% assign ym_f = ym_wK %}{% assign ym_g = ym_1wK %}{% when "Q" %}{% assign ym_f = ym_wQ %}{% assign ym_g = ym_1wQ %}{% when "R" %}{% assign ym_f = ym_wR %}{% assign ym_g = ym_1wR %}{% when "B" %}{% assign ym_f = ym_wB %}{% assign ym_g = ym_1wB %}{% else %}{% assign ym_f = ym_wN %}{% assign ym_g = ym_1wN %}{% endcase %}<img class="image image-stroke image-stroke--small inline-block 1bit:hidden w--[16px] h--[16px] lg:w--[28px] lg:h--[28px]" src="{{ ym_f }}" data-ym-fig alt="{{ r.wp }}"><img class="image hidden 1bit:inline-block w--[18px] h--[18px]" src="{{ ym_g }}" data-ym-fig alt="">{% endif %}{{ r.ws }}</span></td>
-          <td>{% if r.bs != "" %}<span class="{{ ym_t }}{% if r.hb %} label--inverted{% endif %}">{% if r.bp != "" %}{% case r.bp %}{% when "K" %}{% assign ym_f = ym_bK %}{% assign ym_g = ym_1bK %}{% when "Q" %}{% assign ym_f = ym_bQ %}{% assign ym_g = ym_1bQ %}{% when "R" %}{% assign ym_f = ym_bR %}{% assign ym_g = ym_1bR %}{% when "B" %}{% assign ym_f = ym_bB %}{% assign ym_g = ym_1bB %}{% else %}{% assign ym_f = ym_bN %}{% assign ym_g = ym_1bN %}{% endcase %}<img class="image image-stroke image-stroke--small inline-block 1bit:hidden w--[16px] h--[16px] lg:w--[28px] lg:h--[28px]" src="{{ ym_f }}" data-ym-fig alt="{{ r.bp }}"><img class="image hidden 1bit:inline-block w--[18px] h--[18px]" src="{{ ym_g }}" data-ym-fig alt="">{% endif %}{{ r.bs }}</span>{% endif %}</td>
+          <td class="pl--2"><span class="{{ ym_t }}{% if r.hw %} label--inverted{% endif %}">{% if r.wp != "" %}{% case r.wp %}{% when "K" %}{% assign ym_f = ym_wK %}{% assign ym_g = ym_1wK %}{% when "Q" %}{% assign ym_f = ym_wQ %}{% assign ym_g = ym_1wQ %}{% when "R" %}{% assign ym_f = ym_wR %}{% assign ym_g = ym_1wR %}{% when "B" %}{% assign ym_f = ym_wB %}{% assign ym_g = ym_1wB %}{% else %}{% assign ym_f = ym_wN %}{% assign ym_g = ym_1wN %}{% endcase %}<img class="image image-stroke image-stroke--small inline-block 1bit:hidden w--[16px] h--[16px] lg:w--[28px] lg:h--[28px]" src="{{ ym_f }}" data-ym-fig alt="{{ r.wp }}"><img class="image hidden 1bit:inline-block w--[18px] h--[18px]" src="{{ ym_g }}" data-ym-fig alt="">{% endif %}{{ r.ws }}</span></td>
+          <td class="pl--2">{% if r.bs != "" %}<span class="{{ ym_t }}{% if r.hb %} label--inverted{% endif %}">{% if r.bp != "" %}{% case r.bp %}{% when "K" %}{% assign ym_f = ym_bK %}{% assign ym_g = ym_1bK %}{% when "Q" %}{% assign ym_f = ym_bQ %}{% assign ym_g = ym_1bQ %}{% when "R" %}{% assign ym_f = ym_bR %}{% assign ym_g = ym_1bR %}{% when "B" %}{% assign ym_f = ym_bB %}{% assign ym_g = ym_1bB %}{% else %}{% assign ym_f = ym_bN %}{% assign ym_g = ym_1bN %}{% endcase %}<img class="image image-stroke image-stroke--small inline-block 1bit:hidden w--[16px] h--[16px] lg:w--[28px] lg:h--[28px]" src="{{ ym_f }}" data-ym-fig alt="{{ r.bp }}"><img class="image hidden 1bit:inline-block w--[18px] h--[18px]" src="{{ ym_g }}" data-ym-fig alt="">{% endif %}{{ r.bs }}</span>{% endif %}</td>
         </tr>
         {%- endif %}
       {%- endfor %}
@@ -168,7 +168,7 @@ Type: heading value--small, rating value / lg:value--large, change value--xsmall
       <span class="{{ ym_t }} font--bold shrink-0">{{ t.recent }}</span>
       {%- for g in pf.show %}
       <div class="flex flex--row flex--left flex--center-y gap--small shrink-0" data-ym-game-row>
-        <span class="{{ ym_t }} label--outline{% if g.c == "W" %} label--inverted{% elsif g.c == "D" %} bg--gray-60 1bit:bg--white{% endif %} flex--center w--[26px] lg:w--[40px]" data-ym-chip="{{ g.c }}">{{ g.c }}</span>
+        <span class="{{ ym_t }} label--outline{% if g.c == "W" %} label--inverted{% elsif g.c == "D" %} bg--gray-60 1bit:bg--white{% endif %} flex flex--center text--center w--[26px] lg:w--[40px]" data-ym-chip="{{ g.c }}">{{ g.c }}</span>
         <span class="{{ ym_t }} grow">{{ g.opp }}</span><span class="{{ ym_t }}">{{ g.tc }}</span>
       </div>
       {%- endfor %}
@@ -209,8 +209,8 @@ Type: heading value--small, rating value / lg:value--large, change value--xsmall
     {%- if view == 1 and show_info != false %}
     <div class="bg--gray-75 1bit:bg--white rounded p--{% if view == 4 %}1{% else %}2{% endif %} shrink-0 flex flex--col flex--left text--left" data-ym-card="puzzle">
       {%- if mode == "games" %}
-      <span class="{{ ym_t }} font--bold">{{ t.vs }} {{ opp_line }}</span>
-      {%- if meta != "" %}<span class="{{ ym_t }}" data-ym-meta>{{ meta }}</span>{% endif %}
+      <span class="{{ ym_t }} font--bold">{{ t.vs }} {{ opp_full | default: opp_line }}</span>
+      {%- if meta != "" or opp_rt != "" %}<span class="{{ ym_t }}" data-ym-meta>{% if opp_rt != "" %}{{ opp_rt }}{% if meta != "" %} · {% endif %}{% endif %}{{ meta }}</span>{% endif %}
       {%- else %}
       <span class="{{ ym_t }} font--bold">{{ t.puzzle_n }} #{{ puzzle.id }}</span>
       {%- if meta != "" %}<span class="{{ ym_t }}" data-ym-meta>{{ meta }}</span>{% endif %}
@@ -220,7 +220,7 @@ Type: heading value--small, rating value / lg:value--large, change value--xsmall
       <div class="hidden lg:flex flex--col flex--left" data-ym-game>
         <span class="{{ ym_t }}">{{ t.from_game }} {{ puzzle.game.kind }}</span>
         {%- for p in puzzle.game.players %}
-        <span class="{{ ym_t }}"><svg class="inline-block" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="{% if p[0] == "w" %}none{% else %}currentColor{% endif %}" stroke="currentColor" stroke-width="1.5"/></svg> {{ p[1] }}{% if p[2] > 0 %} ({{ p[2] }}){% endif %}</span>
+        <div class="flex flex--row flex--left flex--center-y gap--xsmall"><svg class="inline-block shrink-0" width="12" height="12" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="{% if p[0] == "w" %}none{% else %}currentColor{% endif %}" stroke="currentColor" stroke-width="1.5"/></svg><span class="{{ ym_t }}">{{ p[1] }}{% if p[2] > 0 %} ({{ p[2] }}){% endif %}</span></div>
         {%- endfor %}
       </div>
       {%- endif %}
@@ -235,7 +235,7 @@ Type: heading value--small, rating value / lg:value--large, change value--xsmall
     </div>
     {%- endif %}
     {{ ym_b_moves }}
-    <div class="flex flex--row flex--stretch-y gap--small lg:gap--medium grow shrink-0" data-ym-bottom>
+    <div class="flex {% if view == 1 and mode == "games" %}flex--col flex--stretch-x portrait:flex--row portrait:flex--stretch-y{% else %}flex--row flex--stretch-y{% endif %} gap--small lg:gap--medium grow shrink-0" data-ym-bottom>
       {%- if mode == "games" %}
       <div class="bg--gray-75 1bit:bg--white rounded p--{% if view == 4 %}1{% else %}2{% endif %} flex flex--col flex--center-x flex--center-y gap--small grow" data-ym-card="time">
         {%- if time_label != "" %}<span class="{{ ym_t }}">{{ time_label }}</span>{% endif %}

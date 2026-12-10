@@ -96,7 +96,7 @@ PANEL_OVERLAP_JS = <<~JS.freeze
       if (gaps.length > 1 && Math.max.apply(null, gaps) - Math.min.apply(null, gaps) > 2) out.push('unequal gaps ' + gaps.map(Math.round).join(','));
       // panels side by side share top and bottom
       var row = p.querySelector('[data-ym-bottom]');
-      if (row) {
+      if (row && getComputedStyle(row).flexDirection !== 'column') {   // the full Your games view stacks time and QR (owner 2026-12-10)
         var sib = Array.prototype.filter.call(row.children, function (e) { return e.getClientRects().length; }).map(function (e) { return e.getBoundingClientRect(); });
         for (var k = 1; k < sib.length; k++) if (Math.abs(sib[k].top - sib[0].top) > 2 || Math.abs(sib[k].bottom - sib[0].bottom) > 2) out.push('row panels not aligned');
       }

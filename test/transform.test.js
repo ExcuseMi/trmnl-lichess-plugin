@@ -312,7 +312,7 @@ test('games: several: least time left first, only correspondence, "N more games 
 
 test('games: opponent to move: the first such game like the normal view, "Their turn", N waiting for opponents; no ongoing game: the last finished game with its result; nothing at all: calm', async () => {
   const w = await load(games({}, [], 'games_playing_none.json')).run(gin());
-  assert.strictEqual(w.none, false); assert.strictEqual(w.puzzle.game.phase, 'wait'); assert.strictEqual(w.heading, 'Their turn'); assert.strictEqual(w.find, 'Waiting for Bob_W');
+  assert.strictEqual(w.none, false); assert.strictEqual(w.puzzle.game.phase, 'wait'); assert.strictEqual(w.heading, 'Their turn'); assert.strictEqual(w.find, 'You play black');   // the name is in the time card only
   assert.strictEqual(w.more_line, '1 game waiting for opponents'); assert.strictEqual(w.more_short, '1 waiting'); assert.strictEqual(w.t.scan, 'Scan to play'); assert.strictEqual(w.puzzle.moves.length, 12);
   assert.strictEqual(w.time_label, 'Waiting for'); assert.strictEqual(w.time_value, 'Bob_W'); assert.strictEqual(w.time_value_short, 'Bob_W'); assert.strictEqual(w.puzzle.url, 'https://lichess.org/mM4nN5oO');
   const turn = await load(games({}, [], 'games_playing_many.json')).run(gin()); assert.strictEqual(turn.puzzle.game.phase, 'turn', 'a game to move on comes before one the opponent is to move in');
@@ -446,4 +446,14 @@ test('week: "today" is the user\'s date (trmnl.user.utc_offset), not UTC\'s: lat
   const rows = [[day(now), 3, 0, 0, 0], [day(now) - 86400000, 5, 0, 0, 0]];
   assert.strictEqual(api.weekFromDays(rows, now, 0).today, 3);
   assert.strictEqual(api.weekFromDays(rows, now, -5 * 3600).today, 5);
+});
+
+test('attempt: the shown puzzle not tried but a newer one played (QR opened logged out) moves on; nothing newer keeps it', async () => {
+  const api = load(async () => resp(599, {}));
+  const at = (act, since) => api.PROVIDERS.lichess.attempt('MH5XT', { cache: { activity: Promise.resolve(act) } }, since);
+  const T = 1794600000;
+  assert.strictEqual(await at([{ date: (T + 60) * 1000, win: false, puzzle: { id: '7eoUP' } }], T), 'other');
+  assert.strictEqual(await at([{ date: (T - 60) * 1000, win: true, puzzle: { id: 'old' } }], T), '');
+  assert.strictEqual(await at([{ date: (T + 60) * 1000, win: true, puzzle: { id: 'MH5XT' } }], T), 'win');
+  assert.strictEqual(await at([], T), '');
 });

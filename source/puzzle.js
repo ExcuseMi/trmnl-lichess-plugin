@@ -92,7 +92,7 @@ function ndjson(text) { return String(text).split('\n').filter(Boolean).map(func
 //   id, capabilities (what the provider can do at all), active(ctx) (what it can do for this user now),
 //   fetchPuzzle(ctx) -> puzzle { source, id, url, board, turn, from, to, rating, themes, title }
 //   fetchProgress(ctx) -> progress { rating, label, delta, trend, history[], today, week, streak, days[7]{s,f}, name } or null
-//   attempt(puzzleId, ctx) -> 'win' | 'loss' | '' (only where capabilities.solvedCheck)
+//   attempt(puzzleId, ctx, sinceS) -> 'win' | 'loss' | 'other' | '' (only where capabilities.solvedCheck)
 // ctx: { settings, token, state, nowS, cache }; a provider may cache one fetch in ctx.cache.
 var NO_CAPS = { personalPuzzles: false, solvedCheck: false, ratingHistory: false, streak: false };
 
@@ -220,7 +220,12 @@ var lichessProvider = {
     return Object.assign(wk, { rating: rating, label: 'rating_you', history: hist, name: uname, streak: act.length ? streak : 0 });
   },
   // 'win' or 'loss' when the user tried this puzzle (newest attempt), '' when not: a failed puzzle is done too, a new one follows.
-  attempt: async function (id, ctx) { var a = (await lichessActivity(ctx)).filter(function (x) { return x && x.puzzle && x.puzzle.id === id; })[0]; return a ? (a.win ? 'win' : 'loss') : ''; }
+  // 'other' when it was not tried but a newer puzzle was (the QR opened logged out, or solved elsewhere): move on too (owner 2026-12-10).
+  attempt: async function (id, ctx, sinceS) {
+    var act = await lichessActivity(ctx), a = act.filter(function (x) { return x && x.puzzle && x.puzzle.id === id; })[0];
+    if (a) return a.win ? 'win' : 'loss';
+    return sinceS && act.some(function (x) { return x && +x.date > sinceS * 1000; }) ? 'other' : '';
+  }
 };
 var PROVIDERS = { lichess: lichessProvider };
 
@@ -256,7 +261,7 @@ async function run(input) {
   var keep = false;
   if (caps.solvedCheck && prevCur && prevCur.id) {
     var tried = '';
-    try { tried = await prov.attempt(prevCur.id, ctx); } catch (e) { tried = ''; }
+    try { tried = await prov.attempt(prevCur.id, ctx, +prevCur.t || 0); } catch (e) { tried = ''; }
     var solved = tried === 'win';
     if (solved) banner = progress && progress.rating && prevCur.r0 ? T_EN.solved + ' ' + (progress.rating - prevCur.r0 >= 0 ? '+' : '') + (progress.rating - prevCur.r0) : T_EN.solved;
     keep = !tried && nowS - (+prevCur.t || 0) < 86400 && !!last0 && last0.id === prevCur.id;
