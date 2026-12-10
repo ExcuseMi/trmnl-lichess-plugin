@@ -14,6 +14,7 @@ function stObj(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x :
 // min(its own cap, time left), a call that cannot start with RUN_MIN ms left is a timeout, and every call is raced against
 // the deadline so one that ignores its abort cannot hold the run.
 var RUN_MS = 3500, RUN_MIN = 300, RUN = { end: 0 };
+var KEEP_S = 3 * 3600;   // an untried puzzle stays at most 3 h: Lichess does not always record a round (owner 2026-12-10: solved logged in, no record)
 function runStart() { RUN.end = Date.now() + RUN_MS; NET.busy = 0; NET.wait = []; }
 // One request at a time (the Lichess API asks for it, and every TRMNL user shares the same servers): calls queue in the order they
 // are made, so each run() starts its most needed call first. A call still queued at the deadline is a timeout.
@@ -264,7 +265,7 @@ async function run(input) {
     try { tried = await prov.attempt(prevCur.id, ctx, +prevCur.t || 0); } catch (e) { tried = ''; }
     var solved = tried === 'win';
     if (solved) banner = progress && progress.rating && prevCur.r0 ? T_EN.solved + ' ' + (progress.rating - prevCur.r0 >= 0 ? '+' : '') + (progress.rating - prevCur.r0) : T_EN.solved;
-    keep = !tried && nowS - (+prevCur.t || 0) < 86400 && !!last0 && last0.id === prevCur.id;
+    keep = !tried && nowS - (+prevCur.t || 0) < KEEP_S && !!last0 && last0.id === prevCur.id;
   }
   if (keep) { model = last0; cur = prevCur; }
   else {
