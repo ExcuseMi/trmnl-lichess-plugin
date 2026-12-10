@@ -14,7 +14,6 @@ function stObj(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x :
 // min(its own cap, time left), a call that cannot start with RUN_MIN ms left is a timeout, and every call is raced against
 // the deadline so one that ignores its abort cannot hold the run.
 var RUN_MS = 3500, RUN_MIN = 300, RUN = { end: 0 };
-var KEEP_S = 3 * 3600;   // an untried puzzle stays at most 3 h: Lichess does not always record a round (owner 2026-12-10: solved logged in, no record)
 function runStart() { RUN.end = Date.now() + RUN_MS; NET.busy = 0; NET.wait = []; }
 // One request at a time (the Lichess API asks for it, and every TRMNL user shares the same servers): calls queue in the order they
 // are made, so each run() starts its most needed call first. A call still queued at the deadline is a timeout.
@@ -200,7 +199,11 @@ var lichessProvider = {
   active: function (ctx) { return ctx.token ? this.capabilities : NO_CAPS; },
   fetchPuzzle: async function (ctx) {
     if (!ctx.cache.next) startNext(ctx);
-    return lichessModel(await ctx.cache.next);
+    var m = lichessModel(await ctx.cache.next), f = ctx.settings.focus ? await resolveFocus(ctx) : null;
+    // The QR opens the training page, not /training/<id>: Lichess serves the same session puzzle there, rated and saved.
+    // A puzzle opened by its id is casual (setCasualIfNotYetPlayed in lila's Puzzle.scala): no rating, no history (owner 2026-12-10).
+    m.url = 'https://lichess.org/training' + (f && f.k ? '/' + encodeURIComponent(f.k) : '');
+    return m;
   },
   fetchProgress: async function (ctx) {
     if (!ctx.token) return null;
@@ -259,13 +262,12 @@ async function run(input) {
     if (base) { progress.delta = progress.rating - base; progress.trend = progress.rating > base ? 'up' : progress.rating < base ? 'down' : 'flat'; }
     rating = progress.rating;
   }
-  var keep = false;
+  var keep = false;   // a new puzzle on every refresh (owner 2026-12-10); the last one's result still shows as the banner
   if (caps.solvedCheck && prevCur && prevCur.id) {
     var tried = '';
     try { tried = await prov.attempt(prevCur.id, ctx, +prevCur.t || 0); } catch (e) { tried = ''; }
     var solved = tried === 'win';
     if (solved) banner = progress && progress.rating && prevCur.r0 ? T_EN.solved + ' ' + (progress.rating - prevCur.r0 >= 0 ? '+' : '') + (progress.rating - prevCur.r0) : T_EN.solved;
-    keep = !tried && nowS - (+prevCur.t || 0) < KEEP_S && !!last0 && last0.id === prevCur.id;
   }
   if (keep) { model = last0; cur = prevCur; }
   else {
