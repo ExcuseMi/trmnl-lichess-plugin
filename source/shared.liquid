@@ -249,7 +249,6 @@ Type: heading value--small, rating value / lg:value--large, change value--xsmall
         <span class="{{ ym_t }}">{{ t.rating_you }}</span>
         <div class="flex flex--row flex--center-y gap--small" data-ym-part="rating">
           <span class="value{% if view == 2 %} value--large lg:value{% endif %}">{{ account.rating }}</span>
-          {%- if change != "" %}<span class="value value--xsmall">{{ change }}</span>{% endif %}
         </div>
         {%- if chips.size > 0 %}
         <div class="hidden lg:flex flex--row flex--wrap flex--center-x gap--xsmall" data-ym-part="recent">
@@ -266,7 +265,7 @@ Type: heading value--small, rating value / lg:value--large, change value--xsmall
           <div class="flex flex--row flex--wrap gap--xsmall">
             {%- for d in days %}
             <div class="flex flex--col flex--center-x">
-              <div class="w--[14px] h--[14px] rounded--small {% if d.on %}bg--black{% else %}bg--white{% endif %}"></div>
+              <div class="w--[14px] h--[14px] rounded--small {% if d.on %}bg--black{% elsif d.tried %}bg--gray-45 1bit:bg--black{% else %}bg--white{% endif %}"></div>
               <span class="{{ ym_t }}{% if d.today %} font--bold{% endif %}">{{ d.name }}</span>
             </div>
             {%- endfor %}

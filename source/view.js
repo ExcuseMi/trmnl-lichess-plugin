@@ -62,7 +62,7 @@ function viewModel(out, nowS) {
       out.week_line = s + ' ' + out.t.solved_n + ' · ' + f + ' ' + out.t.failed_n;   // short lines: a label does not wrap
       out.week_title = out.t.this_week;
       out.streak_line = out.caps && out.caps.streak && A.streak ? out.t.streak + ' ' + A.streak : '';
-      out.days = A.days.map(function (x, i) { return { name: DAY_NAMES[(d0 - (6 - i) + 70) % 7], on: x.s > 0, today: i === 6 }; });
+      out.days = A.days.map(function (x, i) { return { name: DAY_NAMES[(d0 - (6 - i) + 70) % 7], on: x.s > 0, tried: x.s > 0 || x.f > 0, today: i === 6 }; });
     }
   }
   return out;
