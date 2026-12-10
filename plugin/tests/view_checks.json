@@ -176,7 +176,7 @@
   "device": "v2",
   "scenario": "games_wait",
   "checks": {
-   "their turn: board, heading, who we wait for, count, moves, QR": "/Their turn/.test(document.body.textContent) && /Waiting for Bob_W/.test(document.body.textContent) && /1 game waiting for opponents/.test(document.querySelector('[data-ym-part=more]').textContent) && !!document.querySelector('[data-ym-board] svg') && !!document.querySelector('[data-ym-part=moves]') && /Scan to play/.test(document.querySelector('[data-ym-qrbox]').textContent)",
+   "their turn: board, heading, who we wait for, count, moves, QR": "/Their turn/.test(document.body.textContent) && /You play black/.test(document.body.textContent) && /Bob_W/.test(document.querySelector('[data-ym-part=time]').textContent) && /1 game waiting for opponents/.test(document.querySelector('[data-ym-part=more]').textContent) && !!document.querySelector('[data-ym-board] svg') && !!document.querySelector('[data-ym-part=moves]') && /Scan to play/.test(document.querySelector('[data-ym-qrbox]').textContent)",
    "title bar says Your games": "/^Your games/.test(document.querySelector('[data-ym-instance]').textContent.trim())"
   }
  },
