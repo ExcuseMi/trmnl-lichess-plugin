@@ -868,5 +868,135 @@
   "checks": {
    "the move list shows, beside the rating and QR": "(function(){var m=document.querySelector('[data-ym-card=moves]');return !!m&&m.getClientRects().length>0&&!!m.closest('[data-ym-bottom]')&&Array.prototype.filter.call(m.querySelectorAll('tr'),function(r){return r.getClientRects().length}).length>=3;})()"
   }
+ },
+ {
+  "name": "owner_half_horizontal_x_portrait",
+  "view": "half_horizontal",
+  "device": "v2",
+  "portrait": true,
+  "scenario": "owner",
+  "checks": {
+   "the board is drawn at a sane size inside the view (TRMNL review 2026-12-22)": "(function(){var b=document.querySelector('[data-ym-board] svg'),v=document.querySelector('.view').getBoundingClientRect();if(!b)return false;var w=+b.getAttribute('width');return w>=0.35*Math.min(v.width,v.height)&&b.getBoundingClientRect().right<=v.right+1;})()"
+  }
+ },
+ {
+  "name": "top_live_half_horizontal_x_portrait",
+  "view": "half_horizontal",
+  "device": "v2",
+  "portrait": true,
+  "scenario": "top_live",
+  "checks": {
+   "the board is drawn at a sane size inside the view (TRMNL review 2026-12-22)": "(function(){var b=document.querySelector('[data-ym-board] svg'),v=document.querySelector('.view').getBoundingClientRect();if(!b)return false;var w=+b.getAttribute('width');return w>=0.35*Math.min(v.width,v.height)&&b.getBoundingClientRect().right<=v.right+1;})()"
+  }
+ },
+ {
+  "name": "games_one_half_horizontal_x_portrait",
+  "view": "half_horizontal",
+  "device": "v2",
+  "portrait": true,
+  "scenario": "games_one",
+  "checks": {
+   "the board is drawn at a sane size inside the view (TRMNL review 2026-12-22)": "(function(){var b=document.querySelector('[data-ym-board] svg'),v=document.querySelector('.view').getBoundingClientRect();if(!b)return false;var w=+b.getAttribute('width');return w>=0.35*Math.min(v.width,v.height)&&b.getBoundingClientRect().right<=v.right+1;})()"
+  }
+ },
+ {
+  "name": "profile_many_half_horizontal_x_portrait",
+  "view": "half_horizontal",
+  "device": "v2",
+  "portrait": true,
+  "scenario": "profile_many",
+  "checks": {
+   "the rating card has height (TRMNL review 2026-12-22)": "(function(){var h=document.querySelector('[data-ym-card=hero]');return !!h&&h.getBoundingClientRect().height>100;})()"
+  }
+ },
+ {
+  "name": "owner_quadrant_x_portrait",
+  "view": "quadrant",
+  "device": "v2",
+  "portrait": true,
+  "scenario": "owner",
+  "checks": {
+   "the board is drawn at a sane size inside the view (TRMNL review 2026-12-22)": "(function(){var b=document.querySelector('[data-ym-board] svg'),v=document.querySelector('.view').getBoundingClientRect();if(!b)return false;var w=+b.getAttribute('width');return w>=0.35*Math.min(v.width,v.height)&&b.getBoundingClientRect().right<=v.right+1;})()"
+  }
+ },
+ {
+  "name": "top_live_quadrant_x_portrait",
+  "view": "quadrant",
+  "device": "v2",
+  "portrait": true,
+  "scenario": "top_live",
+  "checks": {
+   "the board is drawn at a sane size inside the view (TRMNL review 2026-12-22)": "(function(){var b=document.querySelector('[data-ym-board] svg'),v=document.querySelector('.view').getBoundingClientRect();if(!b)return false;var w=+b.getAttribute('width');return w>=0.35*Math.min(v.width,v.height)&&b.getBoundingClientRect().right<=v.right+1;})()"
+  }
+ },
+ {
+  "name": "games_one_quadrant_x_portrait",
+  "view": "quadrant",
+  "device": "v2",
+  "portrait": true,
+  "scenario": "games_one",
+  "checks": {
+   "the board is drawn at a sane size inside the view (TRMNL review 2026-12-22)": "(function(){var b=document.querySelector('[data-ym-board] svg'),v=document.querySelector('.view').getBoundingClientRect();if(!b)return false;var w=+b.getAttribute('width');return w>=0.35*Math.min(v.width,v.height)&&b.getBoundingClientRect().right<=v.right+1;})()"
+  }
+ },
+ {
+  "name": "profile_many_quadrant_x_portrait",
+  "view": "quadrant",
+  "device": "v2",
+  "portrait": true,
+  "scenario": "profile_many",
+  "checks": {
+   "the rating card has height (TRMNL review 2026-12-22)": "(function(){var h=document.querySelector('[data-ym-card=hero]');return !!h&&h.getBoundingClientRect().height>100;})()"
+  }
+ },
+ {
+  "name": "owner_half_vertical_x_portrait",
+  "view": "half_vertical",
+  "device": "v2",
+  "portrait": true,
+  "scenario": "owner",
+  "checks": {
+   "the board is drawn at a sane size inside the view (TRMNL review 2026-12-22)": "(function(){var b=document.querySelector('[data-ym-board] svg'),v=document.querySelector('.view').getBoundingClientRect();if(!b)return false;var w=+b.getAttribute('width');return w>=0.35*Math.min(v.width,v.height)&&b.getBoundingClientRect().right<=v.right+1;})()"
+  }
+ },
+ {
+  "name": "top_live_half_vertical_x_portrait",
+  "view": "half_vertical",
+  "device": "v2",
+  "portrait": true,
+  "scenario": "top_live",
+  "checks": {
+   "the board is drawn at a sane size inside the view (TRMNL review 2026-12-22)": "(function(){var b=document.querySelector('[data-ym-board] svg'),v=document.querySelector('.view').getBoundingClientRect();if(!b)return false;var w=+b.getAttribute('width');return w>=0.35*Math.min(v.width,v.height)&&b.getBoundingClientRect().right<=v.right+1;})()"
+  }
+ },
+ {
+  "name": "games_one_half_vertical_x_portrait",
+  "view": "half_vertical",
+  "device": "v2",
+  "portrait": true,
+  "scenario": "games_one",
+  "checks": {
+   "the board is drawn at a sane size inside the view (TRMNL review 2026-12-22)": "(function(){var b=document.querySelector('[data-ym-board] svg'),v=document.querySelector('.view').getBoundingClientRect();if(!b)return false;var w=+b.getAttribute('width');return w>=0.35*Math.min(v.width,v.height)&&b.getBoundingClientRect().right<=v.right+1;})()"
+  }
+ },
+ {
+  "name": "profile_many_half_vertical_x_portrait",
+  "view": "half_vertical",
+  "device": "v2",
+  "portrait": true,
+  "scenario": "profile_many",
+  "checks": {
+   "the rating card has height (TRMNL review 2026-12-22)": "(function(){var h=document.querySelector('[data-ym-card=hero]');return !!h&&h.getBoundingClientRect().height>100;})()"
+  }
+ },
+ {
+  "name": "top_live_half_vertical_x_portrait_moves",
+  "view": "half_vertical",
+  "device": "v2",
+  "portrait": true,
+  "scenario": "top_live",
+  "checks": {
+   "the move list fills the space under the players": "(function(){var m=document.querySelector('[data-ym-card=moves]');return !!m&&Array.prototype.filter.call(m.querySelectorAll('tr'),function(r){return r.getClientRects().length}).length>=6;})()"
+  }
  }
 ]

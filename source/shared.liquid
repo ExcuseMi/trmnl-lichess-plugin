@@ -8,9 +8,9 @@ plain HTML with Framework classes, no inline styles or style blocks. Only the ch
 Type: heading value--small, rating value / lg:value--large, change value--xsmall, every other text label. {%- endcomment -%}
 {%- comment -%} The move list card, shared by the puzzle, Your games, Top game and Following views. {%- endcomment -%}
 {%- assign ym_live = false %}{% if mode == "top" or mode == "following" %}{% assign ym_live = true %}{% endif %}
-{%- assign ym_mmax = 4 %}{% if ym_live and view == 1 %}{% assign ym_mmax = 12 %}{% elsif ym_live %}{% assign ym_mmax = 3 %}{% endif %}
+{%- assign ym_mmax = 4 %}{% if ym_live and view == 1 %}{% assign ym_mmax = 12 %}{% elsif ym_live and view == 3 %}{% assign ym_mmax = 12 %}{% elsif ym_live %}{% assign ym_mmax = 3 %}{% endif %}
 {%- capture ym_b_moves %}
-    {%- assign ym_mv = false %}{% if view == 1 and rows.size > 1 %}{% assign ym_mv = true %}{% elsif view == 2 and ym_live and rows.size > 1 %}{% assign ym_mv = true %}{% endif %}
+    {%- assign ym_mv = false %}{% if view == 1 and rows.size > 1 %}{% assign ym_mv = true %}{% elsif view == 2 and ym_live and rows.size > 1 %}{% assign ym_mv = true %}{% elsif view == 3 and ym_live and rows.size > 1 %}{% assign ym_mv = true %}{% endif %}
     {%- if ym_mv %}
     <div class="bg--gray-75 1bit:bg--white rounded p--{% if view == 4 %}1{% else %}2{% endif %} {% if ym_live %}grow{% else %}shrink-0{% endif %}" data-ym-card="moves">
     <table class="table table--small" data-ym-part="moves">
@@ -31,7 +31,7 @@ Type: heading value--small, rating value / lg:value--large, change value--xsmall
 {%- endcapture %}
 {%- assign ym_chart = "ym-spark" | append_random -%}
 {%- if view == 3 %}{% assign ym_dir = "col" %}{% else %}{% assign ym_dir = "row" %}{% endif -%}
-<div class="layout layout--{{ ym_dir }}{% if ym_dir == "row" and view == 1 %} portrait:layout--col{% endif %} layout--left layout--stretch gap--small{% if view != 4 %} lg:gap--medium{% endif %}" data-ym>
+<div class="layout layout--{{ ym_dir }}{% if ym_dir == "row" and view == 1 or ym_dir == "row" and view == 4 and mode != "profile" %} portrait:layout--col{% endif %} layout--left layout--stretch gap--small{% if view != 4 %} lg:gap--medium{% endif %}" data-ym>
 {%- if connect %}
   <div class="flex flex--col flex--center-x flex--center-y gap--medium w--full" data-ym-connect>
     <img class="image image--adaptive w--[72px] h--[72px] lg:w--[112px] lg:h--[112px]" src="data:image/svg+xml;base64,{{ ym_icon | base64_encode }}" alt="">
@@ -71,11 +71,12 @@ Type: heading value--small, rating value / lg:value--large, change value--xsmall
   {%- endcapture %}
   {%- if forloop.first %}{% assign ym_card_b = ym_c %}{% else %}{% assign ym_card_w = ym_c %}{% endif %}
   {%- endfor %}
-  <div class="flex flex-none portrait:w--full portrait:flex--center-x" data-ym-board></div>
+  <div class="flex flex-none{% if view == 1 or view == 4 %} portrait:w--full portrait:flex--center-x{% endif %}" data-ym-board></div>
   <div class="flex flex--col flex--stretch-x gap--small lg:gap--medium grow" data-ym-panel>
     {{ ym_card_b }}
     {%- if view == 1 %}{{ ym_b_moves }}{% endif %}
     {{ ym_card_w }}
+    {%- if view == 3 %}{{ ym_b_moves }}{% endif %}{% comment %} half vertical: the moves fill the space under the players (TRMNL review 2026-12-22) {% endcomment %}
     {%- if view != 4 %}
     <div class="flex flex--row flex--stretch-y gap--small lg:gap--medium{% if view != 1 %} grow{% endif %} shrink-0" data-ym-bottom>
       <div class="{{ ym_pp }} {% if view == 2 %}shrink-0{% else %}grow{% endif %} flex flex--col flex--center-y flex--left text--left gap--xsmall" data-ym-card="event">
@@ -114,7 +115,7 @@ Type: heading value--small, rating value / lg:value--large, change value--xsmall
   {%- assign ym_h = pf.hero %}{% assign ym_w = pf.week %}
   {%- capture ym_b_name %}<div class="flex flex--row flex--left flex--center-y gap--xsmall" data-ym-part="name">{% if pf.title != "" %}<span class="{{ ym_t }} label--inverted">{{ pf.title }}</span>{% endif %}{% if view == 1 %}<span class="value value--small font--bold">{{ pf.name }}</span>{% else %}<span class="{{ ym_t }} font--bold">{{ pf.name }}</span>{% endif %}</div>{% endcapture %}
   {%- capture ym_b_head %}
-    <div class="{{ ym_pp }} shrink-0 flex flex--row portrait:flex--col flex--between portrait:flex--stretch-x flex--center-y gap--small" data-ym-card="header">
+    <div class="{{ ym_pp }} shrink-0 flex flex--row{% if view == 1 %} portrait:flex--col portrait:flex--stretch-x{% endif %} flex--between flex--center-y gap--small" data-ym-card="header">
       <div class="flex flex--row flex--left flex--center-y gap--small">{{ ym_b_name }}{% if pf.since != "" %}<span class="{{ ym_t }}">{{ t.member }} {{ pf.since }}</span>{% endif %}</div>
       {%- if pf.extra != "" %}<span class="{{ ym_t }}" data-ym-part="extra">{{ pf.extra }}</span>{% endif %}
     </div>
@@ -175,7 +176,7 @@ Type: heading value--small, rating value / lg:value--large, change value--xsmall
     </div>
     {%- endif %}
   {%- endcapture %}
-  {%- assign ym_col = "flex flex--col flex--stretch-x " | append: ym_gap | append: " grow w--[0px] portrait:w--full portrait:h--[0px]" %}
+  {%- assign ym_col = "flex flex--col flex--stretch-x " | append: ym_gap | append: " grow w--[0px]" %}{% if view == 1 %}{% assign ym_col = ym_col | append: " portrait:w--full portrait:h--[0px]" %}{% endif %}
   {%- if view == 1 %}
   <div class="flex flex--col flex--stretch-x {{ ym_gap }} grow" data-ym-panel>
     {{ ym_b_head }}
@@ -193,7 +194,7 @@ Type: heading value--small, rating value / lg:value--large, change value--xsmall
   <div class="{{ ym_col }}" data-ym-panel data-ym-col>{{ ym_b_hero }}{{ ym_b_week }}</div>
   {%- endif %}
 {%- else %}
-  <div class="flex flex-none portrait:w--full portrait:flex--center-x" data-ym-board></div>
+  <div class="flex flex-none{% if view == 1 or view == 4 %} portrait:w--full portrait:flex--center-x{% endif %}" data-ym-board></div>
   <div class="flex flex--col flex--stretch-x gap--small lg:gap--medium grow" data-ym-panel>
     {%- comment -%} One stack, one gap. The move list takes the height that is left (the page script hides its oldest rows
     while the stack is too tall); without a move list the rating and QR row takes it. Panels: one style, light grey,
@@ -243,6 +244,7 @@ Type: heading value--small, rating value / lg:value--large, change value--xsmall
         {%- if view == 4 %}{% if time_sub_short != "" %}<span class="{{ ym_t }} text--center" data-ym-opp>{{ time_sub_short }}</span>{% endif %}{% elsif view != 1 and time_sub != "" %}<span class="{{ ym_t }} text--center" data-ym-opp>{{ time_sub }}</span>{% elsif time_sub_all and time_sub != "" %}<span class="{{ ym_t }} text--center" data-ym-opp>{{ time_sub }}</span>{% endif %}
       </div>
       {%- elsif account %}
+      {%- comment -%} portrait: variants only in the full view: a half or quadrant on a portrait X keeps its landscape layout (TRMNL review 2026-12-22). {%- endcomment -%}
       {%- comment -%} The half horizontal view's rating panel is wide and low: the rating and its week sit side by side. {%- endcomment -%}
       <div class="bg--gray-75 1bit:bg--white rounded p--{% if view == 4 %}1{% else %}2{% endif %} flex {% if view == 2 %}flex--row flex--around{% else %}flex--col{% endif %} flex--center-x flex--center-y gap--small grow" data-ym-card="rating">
         <div class="flex flex--col flex--center-x gap--xsmall">

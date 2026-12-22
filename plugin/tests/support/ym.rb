@@ -271,7 +271,7 @@ def ym_checks(s, c)
   # rendered 2026-11-15: live modes 70 to 84 % (two player cards, the event and the QR under the board), the rest 92 to 100 %; thresholds sit 5 points below the lowest
   # The X (3:4) is height-bound: the board is 66 % of the height = 84 % of the width (2026-11-27); the OG (3:5) is width-bound.
   min_share = c['scenario'].to_s =~ /^(top|follow)/ ? 0.65 : c['device'].to_s == 'v2' ? 0.80 : 0.87
-  expect(share).to be >= min_share, "#{c['name']}: the board is #{(share * 100).round} % of the portrait width"
+  expect(share).to be >= min_share, "#{c['name']}: the board is #{(share * 100).round} % of the portrait width" if c['view'] == 'full'   # half and quadrant views keep their own shape
   hdr = s.evaluate(HEADER_OVERLAP_JS)
   expect(hdr).to be_empty, "#{c['name']}: Profile header: #{hdr.inspect}"
   outside = s.evaluate(PROBLEMS_INSIDE_JS)

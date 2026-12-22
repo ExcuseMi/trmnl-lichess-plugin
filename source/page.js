@@ -150,10 +150,13 @@
     if (!root || !bd || !YM.puzzle) return;
     var sc = document.querySelector('.screen'), has = function (c) { return !!(sc && sc.classList.contains(c)); };
     var dark = has('screen--dark-mode') || !!document.querySelector('.screen--dark-mode, .dark-mode');
-    var bits = has('screen--1bit') ? 1 : has('screen--2bit') ? 2 : 4, lg = has('screen--lg'), view = YM.view, portrait = has('screen--portrait') && view === 1;
+    var bits = has('screen--1bit') ? 1 : has('screen--2bit') ? 2 : 4, lg = has('screen--lg'), view = YM.view, portrait = has('screen--portrait') && view === 1, stack = has('screen--portrait') && (view === 1 || view === 4);   // a quadrant on a portrait X is tall: the board on top too (TRMNL review 2026-12-22)
     if (portrait && lg) {   // the X in portrait (3:4): the board keeps 66 % of the height, the move list sits beside the rating and QR (owner 2026-11-27)
       var mv = document.querySelector('[data-ym-card="moves"]'), bot = document.querySelector('[data-ym-bottom]');
       if (mv && bot) { mv.setAttribute('class', mv.getAttribute('class').replace(/(^|\s)shrink-0(?=\s|$)/, ' ') + ' grow'); bot.insertBefore(mv, bot.firstChild); }
+    }
+    if (view === 2 && has('screen--portrait')) {   // a half horizontal on a portrait X is narrower: the live move list squeezed the board to a third (TRMNL review 2026-12-22)
+      var mv2 = document.querySelector('[data-ym-bottom] [data-ym-card="moves"]'); if (mv2) hide(mv2);
     }
     var r = root.getBoundingClientRect(), cs = window.getComputedStyle(root);
     var W = Math.floor(r.width - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
@@ -161,7 +164,7 @@
     // The board's share; the panel (a Framework flex column, grow) takes the rest.
     // The board takes the full content height when the panel keeps its minimum width (as in c828281); the panel takes the rest.
     var gap = parseFloat(cs.columnGap || cs.gap) || 0, minPanel = Math.round(W * (view === 1 ? (lg ? 0.28 : 0.3) : view === 2 ? 0.45 : view === 4 ? 0.1 : 0.4));
-    var S = view === 3 ? Math.min(W, Math.round(H * 0.62)) : portrait ? Math.min(W, Math.round(H * 0.66)) : Math.min(H, W - minPanel - gap);   // portrait: the board across the top
+    var S = view === 3 ? Math.min(W, Math.round(H * 0.62)) : stack ? Math.min(W, Math.round(H * 0.66)) : Math.min(H, W - minPanel - gap);   // portrait: the board across the top
     var lab = document.querySelector('[data-ym-panel] .label, [data-ym-panel] .value'), font = (lab && window.getComputedStyle(lab).fontFamily) || 'sans-serif';
     var P = YM.puzzle;
     var draw = function (s) { bd.innerHTML = boardSvg({ size: s, board: P.board, flip: !YM.white_bottom, from: P.from, to: P.to, coords: YM.coords && s > 150, bits: bits, dark: dark, font: font.replace(/"/g, "'") }); };
@@ -171,10 +174,11 @@
     var settle = function () {
       // Quadrant: the board takes the full height first; a text that would wrap in the narrow panel is dropped if it is optional
       // (sub line, "+N waiting", name), and only a required one gives the board a step back.
-      if (view === 4) quadrantFit(function () { if (S <= H * 0.9) return false; draw(S -= 1); return true; });
+      if (view === 4 && !stack) quadrantFit(function () { if (S <= H * 0.9) return false; draw(S -= 1); return true; });
       if (portrait) { if (lg) fitParts(); fitMoves(); fitParts(); }   // the X: the rating card's chart and week give way before the move list beside them   // portrait: the optional parts go first, the board gives way by what is still too tall   // portrait: the optional parts go first, the board gives way by what is still too tall
-      for (var k = 0, s = S; k < (portrait ? 8 : 3); k++) {
-        var over = view === 3 || portrait ? root.scrollHeight - root.clientHeight : root.scrollWidth - root.clientWidth;
+      if (view === 3) fitMoves();   // half vertical: the move list gives way before the board does
+      for (var k = 0, s = S; k < (stack ? 8 : 3); k++) {
+        var over = view === 3 || stack ? root.scrollHeight - root.clientHeight : root.scrollWidth - root.clientWidth;
         if (over <= 0) break;
         draw(s -= over); (window.Highcharts && window.Highcharts.charts || []).forEach(function (c) { if (c) c.reflow(); });
       }
