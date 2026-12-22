@@ -15,9 +15,9 @@ function stObj(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x :
 // the deadline so one that ignores its abort cannot hold the run.
 var RUN_MS = 3500, RUN_MIN = 300, RUN = { end: 0 };
 function runStart() { RUN.end = Date.now() + RUN_MS; NET.busy = 0; NET.wait = []; }
-// One request at a time (the Lichess API asks for it, and every TRMNL user shares the same servers): calls queue in the order they
-// are made, so each run() starts its most needed call first. A call still queued at the deadline is a timeout.
-var NET = { max: 1, busy: 0, wait: [] };
+// Two requests at a time (owner 2026-12-10: one at a time ran out of TRMNL's 5 s when Lichess answered slowly): calls queue in the
+// order they are made, so each run() starts its most needed calls first. A call still queued at the deadline is a timeout.
+var NET = { max: 2, busy: 0, wait: [] };
 function netSlot() {
   if (NET.busy < NET.max) { NET.busy++; return Promise.resolve(); }
   return new Promise(function (res, rej) {
@@ -109,13 +109,14 @@ async function lichessActivity(ctx) {
   return ctx.cache.activity;
 }
 // The week, per day: GET /api/user/{name}/activity (public, one small JSON, fast). Each day's puzzles score gives solved,
-// failed and the rating before and after. A failed call reuses the last good week from the saved state and says so on screen.
+// failed and the rating before and after. A failed call quietly reuses the last good week from the saved state; with none saved
+// the week is left out (null) instead of showing zeros (owner 2026-12-10: no "timeout" lines for optional data).
 async function lichessWeek(ctx, uname) {
   ctx.diag = ctx.diag || {};
   var saved = function (why) {
     var s = stObj(ctx.state.wk);
-    ctx.diag.activity = why; ctx.cache.weekSaved = true;
-    return s && Array.isArray(s.d) ? s.d : [];
+    ctx.cache.weekSaved = true;
+    return s && Array.isArray(s.d) && s.d.length ? s.d : null;
   };
   try {
     var j = await getJson('https://lichess.org/api/user/' + uname + '/activity', {}, LT);
@@ -126,7 +127,6 @@ async function lichessWeek(ctx, uname) {
       if (!st) return;
       rows.push([st, sc ? +sc.win || 0 : 0, sc ? +sc.loss || 0 : 0, sc && sc.rp ? +sc.rp.before || 0 : 0, sc && sc.rp ? +sc.rp.after || 0 : 0]);
     });
-    if (!rows.some(function (r) { return r[1] + r[2] > 0; })) ctx.diag.activity = '0 puzzles this week';
     return rows.slice(0, 10);
   } catch (e) { return saved(callError(e)); }
 }
@@ -210,9 +210,8 @@ var lichessProvider = {
     var acct = await lichessAccountInfo(ctx);   // throws with .status 401 on a bad token
     var uname = /^[A-Za-z0-9_-]{2,30}$/.test(acct.username || '') ? acct.username : '';
     var got = await Promise.allSettled([uname ? lichessWeek(ctx, uname) : Promise.resolve([]), uname ? getJson('https://lichess.org/api/user/' + uname + '/rating-history', authHeader(ctx), LT) : Promise.reject(new Error('no user')), lichessActivity(ctx)]);
-    var rows = got[0].status === 'fulfilled' ? got[0].value : [], hist = [];
-    ctx.cache.weekRows = rows;
-    if (got[1].status === 'rejected' && uname) ctx.diag.history = callError(got[1].reason);
+    var rows = got[0].status === 'fulfilled' ? got[0].value : null, hist = [];   // the chart is optional: a failed history call just leaves it out
+    ctx.cache.weekRows = rows || [];
     if (got[1].status === 'fulfilled' && Array.isArray(got[1].value)) {
       var pz = got[1].value.filter(function (x) { return x && x.name === 'Puzzles'; })[0];
       if (pz && Array.isArray(pz.points)) hist = pz.points.slice(-30).map(function (q) { return +q[3] || 0; }).filter(Boolean);
@@ -220,7 +219,7 @@ var lichessProvider = {
     var rating = acct.perfs && acct.perfs.puzzle ? +acct.perfs.puzzle.rating || 0 : 0;
     var act = got[2].status === 'fulfilled' ? got[2].value : [], streak = 0;
     for (var i = 0; i < act.length && act[i].win; i++) streak++;
-    var wk = weekFromDays(rows, ctx.nowS, ctx.off);
+    var wk = rows ? weekFromDays(rows, ctx.nowS, ctx.off) : { days: null, today: 0, week: 0, recent: [] };
     return Object.assign(wk, { rating: rating, label: 'rating_you', history: hist, name: uname, streak: act.length ? streak : 0 });
   },
   // 'win' or 'loss' when the user tried this puzzle (newest attempt), '' when not: a failed puzzle is done too, a new one follows.
@@ -297,8 +296,7 @@ async function run(input) {
   else if (stObj(st0.wk)) st.wk = st0.wk;
   // A Lichess call that failed is said on screen, always (owner 2026-11-14): "Lichess activity: timeout", "HTTP 429", "0 items".
   var problems = [];
-  if (ctx.diag.activity) problems.push('Lichess activity: ' + ctx.diag.activity);
-  ['account', 'history', 'next'].forEach(function (k) { if (ctx.diag[k]) problems.push('Lichess ' + k + ': ' + ctx.diag[k]); });
+  ['account', 'next'].forEach(function (k) { if (ctx.diag[k]) problems.push('Lichess ' + k + ': ' + ctx.diag[k]); });
   if (problems.length) out.problems = problems;
   out.trmnl_state = fitState(st);
   out.utc_off = ctx.off;

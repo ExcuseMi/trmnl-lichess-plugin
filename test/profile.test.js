@@ -78,7 +78,7 @@ test('profile: a new player with one provisional perf: hero only, no change, no 
   assert.strictEqual(o.pf.week.n, 5); assert.strictEqual(o.pf.week.change, '', 'no week change for a provisional rating'); assert.strictEqual(o.pf.week.streak, '');
 });
 
-test('profile: one call at a time (account first), only profile endpoints, token sent and never in the answer', async () => {
+test('profile: at most two calls at a time (account first), only profile endpoints, token sent and never in the answer', async () => {
   const calls = [], seen = [];
   const f = async (url, opt) => { seen.push((opt.headers || {}).Authorization); return router({}, calls)(url, opt); };
   const first = await load(f).run(input());
@@ -86,10 +86,11 @@ test('profile: one call at a time (account first), only profile endpoints, token
   assert.ok(seen.every((a) => a === 'Bearer SECRET-TOKEN'));
   assert.ok(!JSON.stringify(first).includes('SECRET-TOKEN'), 'token in the answer');
   calls.length = 0; let release; const gate = new Promise((r) => { release = r; });
-  const slow = router({ 'https://lichess.org/api/account': async () => { await gate; return resp(200, J('profile_account_many.json')); } }, calls);
+  const inner = router({}, []);
+  const slow = async (url, opt) => { calls.push(url); await gate; return inner(url, opt); };   // every call held open: at most two start
   const p = load(slow).run(input(first.trmnl_state));
   await new Promise((r) => setTimeout(r, 30));
-  assert.strictEqual(calls.length, 1, 'one request at a time (the Lichess API asks for it): ' + calls.join(' '));
+  assert.ok(calls.length <= 2 && /api\/account/.test(calls[0]), 'account first, at most two open: ' + calls.join(' '));
   release(); await p;
   assert.ok(JSON.stringify(first.trmnl_state).length < 7500 && first.trmnl_state.pf.name === 'KnightOwl');
 });

@@ -216,22 +216,22 @@ test('run hands the view the capability flags with a login; without one only the
   assert.strictEqual(without.connect, true); assert.strictEqual(without.caps, undefined);
 });
 
-test('Lichess calls run one at a time (the Lichess API asks for it), the next puzzle first', async () => {
+test('Lichess calls run at most two at a time (owner 2026-12-10), the next puzzle first', async () => {
   const started = [], waiters = [];
   let open = 0, most = 0;
   const base = account({});
   const f = (url, opt) => { started.push(url.split('?')[0]); open++; most = Math.max(most, open); return new Promise((res) => waiters.push(() => { open--; res(base(url, opt)); })); };
   const p = load(f).run(input({ lichess_token: 't' }));
   await new Promise((r) => setTimeout(r, 20));
-  assert.deepStrictEqual(started, ['https://lichess.org/api/puzzle/next'], 'one call asked, the puzzle first');
+  assert.strictEqual(started[0], 'https://lichess.org/api/puzzle/next', 'the puzzle first'); assert.ok(started.length <= 2, started.join(' '));
   const flush = setInterval(() => { while (waiters.length) waiters.shift()(); }, 5);
   const o = await p; clearInterval(flush);
-  assert.strictEqual(most, 1, 'never two calls open at once');
+  assert.strictEqual(most, 2, 'two calls open at once, never more');
   for (const u of ['https://lichess.org/api/puzzle/activity', 'https://lichess.org/api/token/test', 'https://lichess.org/api/account']) assert.ok(started.includes(u), u + ' asked');
   assert.strictEqual(o.puzzle.id, 'u3zfD');
 });
 
-test('week: from the public per-day activity (fast); a failed call reuses the saved week, never 0 solved, and says so on screen', async () => {
+test('week: from the public per-day activity (fast); a failed call quietly reuses the saved week; with none the week is left out (never 0 solved, no failure line)', async () => {
   const good = await load(account({})).run(input({ lichess_token: 't' }));
   assert.strictEqual(good.account.days[6].s, 2); assert.strictEqual(good.account.days[6].f, 1); assert.strictEqual(good.account.days[4].s, 1);
   assert.strictEqual(good.account.week, 3); assert.deepStrictEqual(Array.from(good.account.recent), [12, 11]);   // rating change per day, newest first
@@ -241,12 +241,15 @@ test('week: from the public per-day activity (fast); a failed call reuses the sa
   const o2 = await load(account({ 'https://lichess.org/api/user/Demo/activity': resp(200, old) })).run(input({ lichess_token: 't' }));
   assert.deepStrictEqual(Array.from(o2.account.recent), [12, 11]); assert.strictEqual(o2.account.week, 3);
   const down = await load(account({ 'https://lichess.org/api/user/Demo/activity': resp(429, '') })).run(input({ lichess_token: 't' }, good.trmnl_state));
-  assert.strictEqual(down.account.days[6].s, 2, 'saved week, not 0'); assert.deepStrictEqual(Array.from(down.problems), ['Lichess activity: HTTP 429']);
+  assert.strictEqual(down.account.days[6].s, 2, 'saved week, not 0'); assert.strictEqual(down.problems, undefined, 'quiet');
   assert.deepStrictEqual(down.trmnl_state.wk, good.trmnl_state.wk, 'the saved week is kept, not overwritten by nothing');
   const thrown = await load(account({ 'https://lichess.org/api/user/Demo/activity': () => { throw Object.assign(new Error('aborted'), { name: 'AbortError' }); } })).run(input({ lichess_token: 't' }, good.trmnl_state));
-  assert.strictEqual(thrown.account.days[6].s, 2); assert.deepStrictEqual(Array.from(thrown.problems), ['Lichess activity: timeout']);
+  assert.strictEqual(thrown.account.days[6].s, 2); assert.strictEqual(thrown.problems, undefined);
+  const none = await load(account({ 'https://lichess.org/api/user/Demo/activity': resp(429, '') })).run(input({ lichess_token: 't' }));
+  assert.ok(!none.account.days, 'no saved week: left out, not zeros'); assert.strictEqual(none.problems, undefined);
+  assert.ok(!none.days, 'no week dots');
   const empty = await load(account({ 'https://lichess.org/api/user/Demo/activity': resp(200, [{ interval: { start: D0, end: D0 + DAY } }]) })).run(input({ lichess_token: 't' }));
-  assert.deepStrictEqual(Array.from(empty.problems), ['Lichess activity: 0 puzzles this week']);
+  assert.strictEqual(empty.problems, undefined, 'a quiet week is no failure'); assert.strictEqual(empty.account.week, 0);
   const slowPuzzles = await load(account({ 'https://lichess.org/api/puzzle/activity': () => { throw Object.assign(new Error('aborted'), { name: 'AbortError' }); } })).run(input({ lichess_token: 't' }));
   assert.strictEqual(slowPuzzles.problems, undefined, 'the optional puzzle activity never shows as a failure'); assert.strictEqual(slowPuzzles.account.week, 3);
   const acctDown = await load(account({ 'https://lichess.org/api/account': resp(500, {}) })).run(input({ lichess_token: 't' }));
